@@ -1,0 +1,29 @@
+name: Rust tests
+
+on:
+  push:
+    branches: [ci-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          components: rustfmt, clippy
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Workspace tests
+        run: cargo test --workspace --quiet
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets
